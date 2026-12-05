@@ -24,7 +24,8 @@ def test_source_ages_flag_what_is_late_or_missing(tmp_path, monkeypatch):
     for area in AREA_NAMES:
         if area == "kyushu":
             continue  # an area that has gone dark
-        d = date(2026, 8, 10) if area == "tohoku" else date(2026, 9, 23)  # Tohoku publishes monthly
+        # Tohoku publishes monthly: 63 days is the lag it reached on 2 December 2026. Shikoku is past the limit.
+        d = {"tohoku": date(2026, 7, 24), "shikoku": date(2026, 7, 11)}.get(area, date(2026, 9, 23))
         s.add(DemandSupply30m(area=area, date=d, time="00:00", area_demand_mw=1.0))
     s.commit()
     s.close()
@@ -35,9 +36,11 @@ def test_source_ages_flag_what_is_late_or_missing(tmp_path, monkeypatch):
 
     rows = {r["source"]: r for r in freshness.source_ages(db, today=TODAY)}
 
-    assert {k for k, r in rows.items() if r["stale"]} == {"EPRX balancing", "EPRX tieline", "Supply (kyushu)"}
+    assert {k for k, r in rows.items() if r["stale"]} == {
+        "EPRX balancing", "EPRX tieline", "Supply (kyushu)", "Supply (shikoku)"}
     assert rows["EPRX balancing"]["age"] == 7
-    assert rows["Supply (tohoku)"]["age"] == 46 and not rows["Supply (tohoku)"]["stale"]
+    assert rows["Supply (tohoku)"]["age"] == 63 and not rows["Supply (tohoku)"]["stale"]
+    assert rows["Supply (shikoku)"]["age"] == 76
     assert rows["Supply (newest area)"]["latest"] == date(2026, 9, 23)
 
 

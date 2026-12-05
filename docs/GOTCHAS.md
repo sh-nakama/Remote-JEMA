@@ -91,7 +91,12 @@ fixed.
   which is why `daily.yml` ends with `repower check-freshness` (per-source lag limits in
   `freshness.py`; exits 1 so the failure webhook fires). Kyushu/Chugoku URL patterns are
   reverse-engineered with hardcoded version suffixes and may silently go stale — the per-area
-  60-day limit is what catches that. A new data source needs a row in `freshness.py` too.
+  75-day limit is what catches that. A new data source needs a row in `freshness.py` too.
+- **Tohoku publishes a whole month at once, and not always within the next month.** Usually
+  around the 25th, but October 2026 appeared on 2 December. Until then the URL is a plain 404,
+  which logs nothing, so it reads as "0 rows" and looks like a block. With `--months-back 1` the
+  daily run had stopped asking for October by the time it existed, and the then 60-day limit
+  failed five daily runs. Keep the daily window at 2 or more and the per-area limit above ~65 days.
 - Upserts are idempotent everywhere (`on_conflict_do_update/nothing` on the real unique
   constraints; Parquet merge-dedup for EPRX). Keep new writers idempotent — the crons re-run.
 - **`allow_curl_fallback` now defaults to `True`.** It is a no-op unless the plain request

@@ -1,6 +1,6 @@
 name: Weekly Deep Re-validation
 
-# The daily job only fetches the current + previous month (months-back 1). TSOs
+# The daily job only fetches the current + two previous months (months-back 2). TSOs
 # (and JEPX) sometimes finalize/revise older months after first publishing them.
 # This weekly job re-validates a deeper window so those late revisions are
 # picked up. Thanks to conditional-GET caching (ETag/Last-Modified persisted in
