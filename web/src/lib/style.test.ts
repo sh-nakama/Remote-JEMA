@@ -1,6 +1,6 @@
 import type React from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { activateOnKey, press, s } from './style'
+import { activateOnKey, press, rowKey, s } from './style'
 
 type KeyEv = React.KeyboardEvent<HTMLElement>
 
@@ -29,6 +29,10 @@ describe('keyboard activation', () => {
     const fn = vi.fn()
     expect(press(fn)).toEqual({ role: 'button', tabIndex: 0, onClick: fn, onKeyDown: activateOnKey })
     expect(press(fn, false)['aria-pressed' as keyof ReturnType<typeof press>]).toBe(false)
+  })
+  it('rowKey() makes a focusable button with no click handler, so activating it bubbles to the row', () => {
+    expect(rowKey()).toEqual({ role: 'button', tabIndex: 0, onKeyDown: activateOnKey })
+    expect(rowKey({ 'aria-expanded': true })).toEqual({ role: 'button', tabIndex: 0, onKeyDown: activateOnKey, 'aria-expanded': true })
   })
 })
 

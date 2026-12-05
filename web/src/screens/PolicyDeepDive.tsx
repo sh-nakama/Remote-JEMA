@@ -1,6 +1,6 @@
 // Ported from screens/policy-deep-dive.html
 import { useEffect, useState, type ReactNode } from 'react'
-import { s, Hoverable, RawSvg, type CSS, activateOnKey, press } from '../lib/style'
+import { s, Hoverable, RawSvg, type CSS, activateOnKey, press, rowKey } from '../lib/style'
 import { useApp } from '../lib/app'
 import { useManifest } from '../lib/data'
 import { FreshnessChip, fmtStamp, policyCounts } from '../lib/freshness'
@@ -429,6 +429,7 @@ export function PolicyDeepDiveScreen() {
       : undefined
     return {
       key: c.key,
+      selected: on,
       fit,
       n1: L === 'ja' ? c.ja : c.en, n2: L === 'ja' ? c.en : c.ja, tier: c.tier, last: c.last,
       next: nx, hasNext: !!c.nextDate,
@@ -802,12 +803,14 @@ export function PolicyDeepDiveScreen() {
   // One committee row in the Explorer — shared by the org/recent groups and the
   // Archived section (which renders the same rows with their archive box ticked).
   const renderComRow = (c: ReturnType<typeof mapCom>) => (
-    <div key={c.key} style={c.s} {...press(c.click)}>
+    // The row itself is only a mouse target: its Follow toggle and archive checkbox
+    // can't sit inside a button, so the committee name is the keyboard button.
+    <div key={c.key} style={c.s} onClick={c.click}>
       <div style={s('display:flex;align-items:center;gap:6px;min-width:0')}>
         {c.isRecent && (
           <span title={L === 'ja' ? '最近更新（過去7日以内に要約・更新）' : 'Recently updated (summarised/updated in the last 7 days)'} style={s('width:7px;height:7px;border-radius:999px;background:var(--ac);flex-shrink:0;box-shadow:0 0 0 3px var(--acTint)')}></span>
         )}
-        <span style={s('font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{c.n1}</span>
+        <span {...rowKey(c.selected ? { 'aria-current': 'true' } : undefined)} style={s('font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{c.n1}</span>
       </div>
       <div style={s('font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>{c.n2} · {c.tier}</div>
       <div style={s('display:flex;justify-content:space-between;align-items:center;margin-top:3px')}>

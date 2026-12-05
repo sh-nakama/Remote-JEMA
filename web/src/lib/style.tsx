@@ -73,6 +73,9 @@ type HoverableProps = {
   hover?: string
   /** extra style object merged last */
   style?: CSS
+  /** The onClick is a mouse convenience for a row that holds its own controls:
+   *  the row gets no button role, and one child carries it via `rowKey()`. */
+  pointerOnly?: boolean
   children?: React.ReactNode
 } & Omit<React.HTMLAttributes<HTMLElement>, 'style'>
 // `aria-label` (and every other ARIA/HTML attribute) passes through via the
@@ -90,6 +93,7 @@ export function Hoverable({
   base,
   hover,
   style,
+  pointerOnly,
   children,
   onMouseEnter,
   onMouseLeave,
@@ -101,9 +105,10 @@ export function Hoverable({
   const El: React.ElementType = as ?? 'div'
   const merged = expandBorderShorthand({ ...s(base), ...(h && hover ? s(hover) : {}), ...style })
   if (onClick && merged.cursor == null) merged.cursor = 'pointer'
+  const asButton = !!onClick && !pointerOnly
   return (
     <El
-      {...(onClick ? { role: 'button', tabIndex: 0 } : {})}
+      {...(asButton ? { role: 'button', tabIndex: 0 } : {})}
       {...rest}
       onClick={onClick}
       onMouseEnter={(e: React.MouseEvent<HTMLElement>) => {
@@ -116,7 +121,7 @@ export function Hoverable({
       }}
       onKeyDown={(e: React.KeyboardEvent<HTMLElement>) => {
         onKeyDown?.(e)
-        if (onClick) activateOnKey(e)
+        if (asButton) activateOnKey(e)
       }}
       style={merged}
     >
@@ -143,6 +148,16 @@ export function press(onClick: React.MouseEventHandler<HTMLElement>, pressed?: b
     onKeyDown: activateOnKey,
     ...(pressed === undefined ? {} : { 'aria-pressed': pressed }),
   }
+}
+
+/** A clickable row whose own controls (toggles, checkboxes, inputs) sit inside it
+ *  can't itself be a button: a button may not contain another interactive element.
+ *  So the row keeps a plain onClick for the mouse, and one child that holds no
+ *  control — usually its title — becomes the keyboard/screen-reader button:
+ *  `<div onClick={select}><span {...rowKey()}>Name</span><span {...press(toggle)}/></div>`.
+ *  Activating it clicks the child, and the click bubbles up to the row's handler. */
+export function rowKey(attrs?: { 'aria-pressed'?: boolean; 'aria-expanded'?: boolean; 'aria-current'?: 'true' }) {
+  return { role: 'button', tabIndex: 0, onKeyDown: activateOnKey, ...attrs }
 }
 
 /** Render an exact inline-SVG string. `display:contents` keeps the <svg> as the

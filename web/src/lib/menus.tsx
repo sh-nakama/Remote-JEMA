@@ -10,7 +10,7 @@ import { QueueView } from './QueueView'
 import { indexQueue, KIND_META, positionLabel, type QueuePayload } from './policyQueue'
 import { isUnready, UNREADY_LABEL, type Readiness } from './readiness'
 import type { AreaKey, Level, PolicyJob } from './types'
-import { Hoverable, RawSvg, s, press } from './style'
+import { Hoverable, RawSvg, s, press, rowKey } from './style'
 import { orgColor } from './chartkit'
 
 /**
@@ -635,9 +635,10 @@ function WatchlistPanel() {
               base="display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;cursor:pointer"
               hover="background:var(--acTint2)"
               onClick={() => open(w)}
+              pointerOnly
             >
               {icon(I_STAR, 15, 'var(--ac)')}
-              <div style={{ minWidth: 0 }}>
+              <div {...rowKey()} style={{ minWidth: 0 }}>
                 <div style={s('font-size:13.5px;font-weight:600;color:var(--tx)')}>{L === 'ja' ? w.ja : w.en}</div>
                 <div style={s('font-size:11px;color:var(--mut)')}>
                   {w.kind === 'area' ? pick('Area', 'エリア') : pick('Committee', '委員会')}
@@ -1150,12 +1151,12 @@ function StatusTable({
               base={`display:grid;grid-template-columns:${T_COLS};gap:8px;align-items:center;padding:7px 10px;cursor:pointer`}
               hover="background:var(--bg2)"
               onClick={() => setOpen((o) => ({ ...o, [c.key]: !o[c.key] }))}
-              aria-expanded={expanded}
+              pointerOnly
               title={pick('Click to show this committee’s individual meetings', 'クリックで会合ごとの状態を表示')}
             >
               <span style={s('display:flex;color:var(--mut)')}>{icon(expanded ? I_CHEV_D : I_CHEV_R, 13, 'currentColor')}</span>
 
-              <div style={s('min-width:0')}>
+              <div {...rowKey({ 'aria-expanded': expanded })} style={s('min-width:0')}>
                 <div style={s('display:flex;align-items:center;gap:6px;min-width:0')}>
                   <span style={s(`width:7px;height:7px;border-radius:999px;flex-shrink:0;background:${orgColor(c.org, dark)}`)}></span>
                   <span style={s('font-size:12.5px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis')}>
