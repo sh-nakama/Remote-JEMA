@@ -289,7 +289,7 @@ The five workflows that write the Hugging Face dataset (`daily`, `policy`, `week
 behind one another instead of racing. A push from your own machine is not in that queue.
 
 - **`daily.yml`** — scheduled run of the full pipeline at 05:30 JST (20:30 UTC). Pulls the
-  DB from Hugging Face, runs `run-all --months-back 1` (current + previous month only:
+  DB from Hugging Face, runs `run-all --months-back 2` (current + two previous months:
   scrape → analyze → policy detect, dates, topic tags, upcoming schedule and committee
   discovery → notify), prunes the HTTP cache, pushes back, then runs `check-freshness`
   so a silently stale source fails the run.

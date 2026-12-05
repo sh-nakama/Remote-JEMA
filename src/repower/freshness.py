@@ -19,7 +19,8 @@ from repower.timeutil import today_jst
 # Days a source may lag before it counts as stale. JEPX and EPRX publish daily; fuel
 # closes skip weekends and holidays. TSO supply is judged twice: the newest area must
 # stay current (a scraper-wide break), while each area alone gets a long leash, since
-# some publish monthly (Tohoku was ~6 weeks behind the rest in September 2026).
+# some publish monthly. Tohoku posts a whole month at once, usually around the 25th of the
+# next one, but October 2026 came on 2 December, when its newest day was already 63 days old.
 LIMITS = {
     "JEPX system price": 3,
     "JEPX area prices": 3,
@@ -28,7 +29,7 @@ LIMITS = {
     "Fuels & FX": 6,
     "Supply (newest area)": 5,
 }
-AREA_LIMIT = 60
+AREA_LIMIT = 75
 
 
 def _parquet_latest(path) -> date | None:

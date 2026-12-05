@@ -52,11 +52,13 @@ jobs:
         continue-on-error: ${{ inputs.bootstrap == true }}
 
       - name: Run full pipeline
-        # months-back 1 = current + previous month only. Conditional-GET caching
+        # months-back 2 = current + two previous months. Tohoku publishes a month late and
+        # sometimes only after the next month has ended (October 2026 landed on 2 December),
+        # by which time a one-month window no longer asks for it. Conditional-GET caching
         # (ETag/Last-Modified, persisted in the synced DB) means unchanged files
         # 304-skip, so the daily run is incremental at the file level. The weekly
         # workflow re-validates a deeper window to catch late upstream revisions.
-        run: python -m repower.cli run-all --months-back 1
+        run: python -m repower.cli run-all --months-back 2
 
       - name: Prune stale HTTP cache entries
         # The cache table is synced to Hugging Face, so without eviction it grows
